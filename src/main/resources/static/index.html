@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>LRU Cache Visualizer</title>
+
+    <style>
+        /* ---------- Page Background ---------- */
+        body {
+            margin: 0;
+            height: 100vh;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ---------- Main Card ---------- */
+        .container {
+            width: 520px;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #2c5364;
+            letter-spacing: 1px;
+        }
+
+        /* ---------- Inputs ---------- */
+        input {
+            width: 100%;
+            padding: 11px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2c5364;
+        }
+
+        /* ---------- Buttons ---------- */
+        button {
+            width: 100%;
+            padding: 11px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            color: white;
+            background: #2c5364;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+
+        button.secondary {
+            background: #ff9f1c;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        /* ---------- Output ---------- */
+        #output {
+            margin-top: 15px;
+            padding: 12px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* ---------- Cache Visualization ---------- */
+        .cache-section {
+            margin-top: 25px;
+        }
+
+        .cache-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .mru {
+            font-weight: bold;
+            color: #2ec4b6;
+            letter-spacing: 1px;
+        }
+
+        .lru {
+            font-weight: bold;
+            color: #e63946;
+            letter-spacing: 1px;
+        }
+
+        .cache-view {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 15px;
+            background: #eef6f8;
+            border-radius: 10px;
+            border: 2px dashed #cbd5e1;
+        }
+
+        .cache-box {
+            min-width: 70px;
+            padding: 12px;
+            background: linear-gradient(135deg, #cbf3f0, #90dbf4);
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            color: #1f2933;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>LRU Cache</h1>
+
+    <input type="number" id="capacity" placeholder="Cache Capacity">
+    <button onclick="initCache()">Initialize Cache</button>
+
+    <input type="number" id="key" placeholder="Key">
+    <input type="number" id="value" placeholder="Value (PUT only)">
+
+    <button class="secondary" onclick="put()">PUT</button>
+    <button onclick="getValue()">GET</button>
+
+    <div id="output">Waiting for action...</div>
+
+    <div class="cache-section">
+        <div class="cache-labels">
+            <span class="mru">MRU (Most Recently Used)</span>
+            <span class="lru">LRU (Least Recently Used)</span>
+        </div>
+
+        <div class="cache-view" id="cacheView"></div>
+    </div>
+</div>
+
+<script>
+    function initCache() {
+        const cap = document.getElementById("capacity").value;
+        fetch(`/cache/init?capacity=${cap}`)
+            .then(res => res.text())
+            .then(msg => {
+                document.getElementById("output").innerText = msg;
+                updateCacheView();
+            });
+    }
+
+    function put() {
+        const key = document.getElementById("key").value;
+        const value = document.getElementById("value").value;
+
+        fetch(`/cache/put?key=${key}&value=${value}`)
+            .then(res => res.text())
+            .then(msg => {
+                document.getElementById("output").innerText = msg;
+                updateCacheView();
+            });
+    }
+
+    function getValue() {
+        const key = document.getElementById("key").value;
+
+        fetch(`/cache/get?key=${key}`)
+            .then(res => res.text())
+            .then(val => {
+                document.getElementById("output").innerText = "Value: " + val;
+                updateCacheView();
+            });
+    }
+
+    function updateCacheView() {
+        fetch(`/cache/state`)
+            .then(res => res.json())
+            .then(data => {
+                const view = document.getElementById("cacheView");
+                view.innerHTML = "";
+                data.forEach(item => {
+                    const box = document.createElement("div");
+                    box.className = "cache-box";
+                    box.innerText = item;
+                    view.appendChild(box);
+                });
+            });
+    }
+</script>
+
+</body>
+</html>
